@@ -64,11 +64,21 @@ func NormalizeArgs(args map[string]any) ([][2]string, error) {
 			}
 			text = value.String()
 		default:
-			number, ok := scalarNumber(reflect.ValueOf(value))
-			if !ok {
-				return nil, fmt.Errorf("unsupported argument value %T", value)
+			// Integers keep every digit: float64 would give distinct values
+			// beyond 2^53 one spelling, and so one cache key.
+			number := reflect.ValueOf(value)
+			switch number.Kind() {
+			case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
+				text = strconv.FormatInt(number.Int(), 10)
+			case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64:
+				text = strconv.FormatUint(number.Uint(), 10)
+			default:
+				float, ok := scalarNumber(number)
+				if !ok {
+					return nil, fmt.Errorf("unsupported argument value %T", value)
+				}
+				text = numberString(float)
 			}
-			text = numberString(number)
 		}
 		if !utf8.ValidString(text) {
 			return nil, errors.New("argument value must contain Unicode scalars")

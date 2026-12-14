@@ -3680,7 +3680,7 @@
             "symbols": [
               "Identity"
             ],
-            "sha256": "27cd94fd9d5e3b5b101d9dd4db810706b35811c8f5ebece23d89aae439669267"
+            "sha256": "43b6a96d5fc9aacda14698dfeb32a3b19aa5a38103408f1fd1c5c00f2d0532dd"
           },
           {
             "path": "go/codec.go",
@@ -3714,7 +3714,7 @@
               "RawReadResult",
               "NormalizeReadResult"
             ],
-            "sha256": "27cd94fd9d5e3b5b101d9dd4db810706b35811c8f5ebece23d89aae439669267"
+            "sha256": "43b6a96d5fc9aacda14698dfeb32a3b19aa5a38103408f1fd1c5c00f2d0532dd"
           },
           {
             "path": "go/engine.go",
@@ -3818,7 +3818,7 @@
               "CeilSupportedCacheTTLMS",
               "ValidateTimestampMS"
             ],
-            "sha256": "27cd94fd9d5e3b5b101d9dd4db810706b35811c8f5ebece23d89aae439669267"
+            "sha256": "43b6a96d5fc9aacda14698dfeb32a3b19aa5a38103408f1fd1c5c00f2d0532dd"
           },
           {
             "path": "go/policy.go",
@@ -3904,7 +3904,7 @@
             "symbols": [
               "Cohort"
             ],
-            "sha256": "27cd94fd9d5e3b5b101d9dd4db810706b35811c8f5ebece23d89aae439669267"
+            "sha256": "43b6a96d5fc9aacda14698dfeb32a3b19aa5a38103408f1fd1c5c00f2d0532dd"
           },
           {
             "path": "go/policy.go",
@@ -4028,7 +4028,7 @@
               "parseWatermark",
               "replacementUTF8"
             ],
-            "sha256": "27cd94fd9d5e3b5b101d9dd4db810706b35811c8f5ebece23d89aae439669267"
+            "sha256": "43b6a96d5fc9aacda14698dfeb32a3b19aa5a38103408f1fd1c5c00f2d0532dd"
           }
         ]
       }
@@ -4196,7 +4196,7 @@
       ],
       "mappingReview": {
         "status": "reviewed-mapping-not-execution",
-        "rationale": "Identity exposes normalized key components and constructs identical escaped logical, value and watermark keys. NormalizeArgs sorts UTF-16 property names and converts supported scalars with JavaScript number formatting; explicit Absent is omitted. Arbitrary JavaScript objects/prototypes are outside this scalar argument API.",
+        "rationale": "Identity exposes normalized key components and constructs identical escaped logical, value and watermark keys. NormalizeArgs sorts UTF-16 property names and converts supported scalars with JavaScript number formatting, except that native integers keep every decimal digit; explicit Absent is omitted. Arbitrary JavaScript objects/prototypes are outside this scalar argument API.",
         "nativeAdaptations": [
           "B01",
           "B03"
@@ -4211,7 +4211,7 @@
               "escape",
               "utf16Less"
             ],
-            "sha256": "27cd94fd9d5e3b5b101d9dd4db810706b35811c8f5ebece23d89aae439669267"
+            "sha256": "43b6a96d5fc9aacda14698dfeb32a3b19aa5a38103408f1fd1c5c00f2d0532dd"
           }
         ]
       }
@@ -4363,7 +4363,7 @@
               "ReadResult",
               "NormalizeReadResult"
             ],
-            "sha256": "27cd94fd9d5e3b5b101d9dd4db810706b35811c8f5ebece23d89aae439669267"
+            "sha256": "43b6a96d5fc9aacda14698dfeb32a3b19aa5a38103408f1fd1c5c00f2d0532dd"
           },
           {
             "path": "go/redis_adapter.go",
@@ -4396,7 +4396,7 @@
               "EncodeFrame",
               "DecodeFrame"
             ],
-            "sha256": "27cd94fd9d5e3b5b101d9dd4db810706b35811c8f5ebece23d89aae439669267"
+            "sha256": "43b6a96d5fc9aacda14698dfeb32a3b19aa5a38103408f1fd1c5c00f2d0532dd"
           },
           {
             "path": "go/redis_adapter.go",
