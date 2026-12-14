@@ -99,6 +99,17 @@ def test_ramp_is_strict_stable_and_utf16_compatible():
     ).enabled
 
 
+def test_repeated_partial_ramp_checks_reuse_one_bounded_sample_per_layer():
+    policy = Policy(ttl_sec={"local": 1, "remote": 1}, ramp={"local": 50, "remote": 50})
+    deterministic_ramp_sample.cache_clear()
+    for _ in range(3):
+        for layer in ("local", "remote"):
+            resolve_layer(policy, "urn:user:a:case", layer)
+    info = deterministic_ramp_sample.cache_info()
+    assert (info.misses, info.hits) == (2, 4)
+    assert info.maxsize is not None
+
+
 def test_disabled_overlay_turns_off_all_inherited_paths():
     default = Policy(
         ttl_sec={"local": 10, "remote": 10},
