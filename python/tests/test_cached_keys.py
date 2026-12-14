@@ -2,7 +2,7 @@
 
 import pytest
 
-from dialcache import UNDEFINED, DialCache, Key, Policy
+from dialcache import UNDEFINED, ConfigError, DialCache, Key, Policy
 
 
 async def test_selector_receives_original_positional_and_keyword_arguments():
@@ -121,3 +121,34 @@ async def test_existing_scalar_mapping_and_structured_key_selectors(selected):
         assert await load("42") == 1
         assert await load("42") == 1
     assert calls == 1
+
+
+@pytest.mark.parametrize("enabled", [True, False])
+async def test_get_or_load_rejects_an_omitted_key(enabled):
+    cache = DialCache()
+    calls = []
+    with cache.enable(enabled):
+        with pytest.raises(ConfigError, match="key or key_selector"):
+            await cache.get_or_load(
+                lambda: calls.append("load"),
+                key_type="user",
+                use_case="omitted",
+                default_config=Policy(ttl_sec={"local": 60}),
+            )
+    assert calls == []
+
+
+async def test_get_or_load_accepts_a_selector_without_a_key():
+    cache = DialCache()
+    with cache.enable():
+        for user_id in ["a", "b", "a"]:
+            assert (
+                await cache.get_or_load(
+                    lambda: user_id,
+                    key_selector=lambda: user_id,
+                    key_type="user",
+                    use_case="selector",
+                    default_config=Policy(ttl_sec={"local": 60}),
+                )
+                == user_id
+            )

@@ -377,7 +377,7 @@ class DialCache:
         self,
         load: Callable[[], T | Awaitable[T]],
         *,
-        key: Any = None,
+        key: Any = UNSET,
         key_type: str,
         use_case: str,
         key_selector: Callable[[], Any] | None = None,
@@ -385,8 +385,11 @@ class DialCache:
     ) -> T:
         """Read a key or run its loader. Repeated inline use-case names are valid.
 
-        Options are those of :meth:`cached`, validated on every call.
+        Options are those of :meth:`cached`, validated on every call. Omitting
+        both ``key`` and ``key_selector`` raises ConfigError.
         """
+        if key is UNSET and key_selector is None:
+            raise ConfigError("Supply key or key_selector")
         op = self._operation(load, key_selector or (lambda: key), key_type, use_case, **options)
         return await self._execute(op)
 
