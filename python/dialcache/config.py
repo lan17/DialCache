@@ -6,6 +6,7 @@ import math
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from enum import StrEnum
+from functools import lru_cache
 from types import MappingProxyType
 from typing import Any
 
@@ -340,6 +341,8 @@ def validate_static_policy(value: PolicyInput) -> Policy | None:
     return policy
 
 
+# The hash loops over the key in Python, so repeated keys reuse their sample.
+@lru_cache(maxsize=4096)
 def deterministic_ramp_sample(urn: str, layer: str) -> float:
     """Stable FNV-1a over UTF-16 code units, identical across DialCache ports."""
     encoded = f"{urn}:{layer}".encode("utf-16-le", errors="surrogatepass")
