@@ -463,7 +463,9 @@ mod application_budgets {
         drop(occupied);
         assert_eq!(*timeout(Duration::from_secs(2), first).await???, 4);
         assert_eq!(provider_slots.available_permits(), 1);
-        // No result from the failed provider entered the request or local cache.
+        // Restore policy resolution so both reads actually consult the cache.
+        configuration.add_permits(2);
+        assert_eq!(*reader.get(request.scope(), 1).await?, 5);
         assert_eq!(*reader.get(request.scope(), 1).await?, 5);
         assert_eq!(*reader.get_uncached(1).await?, 6);
         Ok(())
