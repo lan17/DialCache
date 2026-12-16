@@ -30,8 +30,10 @@ death bypasses Rust cleanup.
 
 The `transport` target configures 200 ms connection and response timeouts, except
 the explicit 50 ms mutation-timeout cases. Queue and reconnect waits are not
-covered by the response timer. The partial-read test disables the native response
-timeout and requires the cache deadline to release the caller within 500 ms.
+covered by the response timer. The partial-read and shutdown tests disable the
+native response timeout. The first requires the cache deadline to release the
+caller within 500 ms. The second checks that the read stays pending past the
+usual response timeout before the connection closes.
 Each test in that target configures a 30-second Tokio timeout;
 each synchronous certificate-generation command has its own 10-second deadline.
 The TCP reply gate is an owned Tokio task that closes its sockets when dropped.

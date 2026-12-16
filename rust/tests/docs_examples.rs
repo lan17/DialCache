@@ -995,12 +995,15 @@ mod metric_transport {
                 self.dropped.fetch_add(1, Ordering::Relaxed);
                 return;
             }
-            let tags = tags
-                .iter()
-                .map(|(key, value)| format!("{key}:{value}"))
-                .collect::<Vec<_>>()
-                .join(",");
-            let packet = format!("{name}:{value}|{kind}|#{tags}");
+            use std::fmt::Write;
+            let mut packet = String::with_capacity(size);
+            write!(packet, "{name}:{value}|{kind}|#").unwrap();
+            for (index, (key, value)) in tags.iter().enumerate() {
+                if index != 0 {
+                    packet.push(',');
+                }
+                write!(packet, "{key}:{value}").unwrap();
+            }
             if self.packets.try_send(packet).is_err() {
                 self.dropped.fetch_add(1, Ordering::Relaxed);
             }

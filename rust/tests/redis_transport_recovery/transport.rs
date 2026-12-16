@@ -450,10 +450,14 @@ async fn transport_shutdown_releases_an_incomplete_reply() {
         let direct = ready(&server.client(), &mut server).await;
         RedisAdapter::new(direct).write(write(1_000)).await.unwrap();
         let gate = ResponseGate::start(server.port).await;
-        let connection = connect(&gate.client()).await.unwrap();
+        let connection = gate
+            .client()
+            .get_multiplexed_async_connection_with_config(&config().set_response_timeout(None))
+            .await
+            .unwrap();
         let remote = RedisAdapter::new(connection);
         gate.hold_next();
-        let pending = tokio::spawn(async move {
+        let mut pending = tokio::spawn(async move {
             remote
                 .read(
                     ReadRequest {
@@ -468,6 +472,9 @@ async fn transport_shutdown_releases_an_incomplete_reply() {
                 .await
         });
         gate.held.notified().await;
+        assert!(tokio::time::timeout(COMMAND_BUDGET * 2, &mut pending)
+            .await
+            .is_err());
         drop(gate);
         assert!(pending.await.unwrap().is_err());
     })
