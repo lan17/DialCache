@@ -673,7 +673,9 @@ mod tests {
     #[test]
     fn server_error_values_remain_native_errors() {
         let denied = redis::parse_redis_value(b"-NOPERM command denied\r\n").unwrap();
-        let connection = Scripted::with(vec![Ok(denied); 5]);
+        let mut replies = vec![Ok(denied); 4];
+        replies.push(redis::parse_redis_value(b"-READONLY replica\r\n"));
+        let connection = Scripted::with(replies);
         let adapter = RedisAdapter::new(connection.clone());
         for watermark_key in [None, Some("watermark".to_string())] {
             let error = block_on(adapter.read(
@@ -706,7 +708,7 @@ mod tests {
             .expect_err("failed retry must preserve its native error");
         assert_eq!(
             error.downcast_ref::<redis::RedisError>().unwrap().code(),
-            Some("NOPERM")
+            Some("READONLY")
         );
         let commands: Vec<_> = connection
             .calls()
@@ -718,12 +720,26 @@ mod tests {
 
     #[test]
     fn invalidate_failed_retry_surfaces_and_stops() {
-        let connection = Scripted::with(vec![failure(), failure()]);
-        let adapter = RedisAdapter::new(connection.clone());
-        let error = block_on(adapter.invalidate_decimal("watermark", "0", "1"))
-            .expect_err("second failure surfaces");
-        assert!(error.is::<redis::RedisError>(), "{error}");
-        assert_eq!(connection.calls().len(), 2);
+        let denied = || redis::parse_redis_value(b"-NOPERM command denied\r\n");
+        for (first, retry, expected) in [
+            (failure(), failure(), redis::ErrorKind::Io),
+            (denied(), failure(), redis::ErrorKind::Io),
+            (
+                failure(),
+                denied(),
+                redis::ErrorKind::Server(redis::ServerErrorKind::NoPerm),
+            ),
+        ] {
+            let connection = Scripted::with(vec![first, retry]);
+            let adapter = RedisAdapter::new(connection.clone());
+            let error = block_on(adapter.invalidate_decimal("watermark", "0", "1"))
+                .expect_err("second failure surfaces");
+            assert_eq!(
+                error.downcast_ref::<redis::RedisError>().unwrap().kind(),
+                expected
+            );
+            assert_eq!(connection.calls().len(), 2);
+        }
     }
 
     #[test]
